@@ -14,15 +14,7 @@ public static class DependencyInjection
 
         // Add API documentation
         services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen(options =>
-        {
-            options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
-            {
-                Title = "AdventureWorks API",
-                Version = "v1",
-                Description = "AdventureWorks Clean Architecture API"
-            });
-        });
+        services.AddSwaggerGen();
 
         // Add health checks
         services.AddHealthChecks();

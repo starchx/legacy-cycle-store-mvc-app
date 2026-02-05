@@ -13,12 +13,10 @@ public class ProductCategoriesEndpoints : EndpointGroupBase
             .WithTags("Product Categories");
 
         group.MapGet("/", GetMainCategories)
-            .WithName("GetMainCategories")
-            .WithOpenApi();
+            .WithName("GetMainCategories");
 
         group.MapGet("/{name}", GetCategoryByName)
-            .WithName("GetCategoryByName")
-            .WithOpenApi();
+            .WithName("GetCategoryByName");
     }
 
     private static async Task<Ok<List<Application.Common.Models.ProductCategoryDto>>> GetMainCategories(

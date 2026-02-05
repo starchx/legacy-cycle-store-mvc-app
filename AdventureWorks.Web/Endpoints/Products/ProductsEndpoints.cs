@@ -14,16 +14,13 @@ public class ProductsEndpoints : EndpointGroupBase
             .WithTags("Products");
 
         group.MapGet("/{name}", GetProductByName)
-            .WithName("GetProductByName")
-            .WithOpenApi();
+            .WithName("GetProductByName");
 
         group.MapGet("/category/{categoryName}", GetProductsByCategory)
-            .WithName("GetProductsByCategory")
-            .WithOpenApi();
+            .WithName("GetProductsByCategory");
 
         group.MapGet("/id/{id:int}", GetProductById)
-            .WithName("GetProductById")
-            .WithOpenApi();
+            .WithName("GetProductById");
     }
 
     private static async Task<Results<Ok<Application.Common.Models.ProductDto>, NotFound>> GetProductByName(
