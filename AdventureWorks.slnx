@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AdventureWorks.Application/AdventureWorks.Application.csproj" />
+  <Project Path="AdventureWorks.Domain/AdventureWorks.Domain.csproj" />
+  <Project Path="AdventureWorks.Infrastructure/AdventureWorks.Infrastructure.csproj" />
+  <Project Path="AdventureWorks.Web/AdventureWorks.Web.csproj" />
+</Solution>
