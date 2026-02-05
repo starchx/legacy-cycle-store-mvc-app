@@ -38,6 +38,9 @@ public static class DependencyInjection
         services.AddScoped<IApplicationDbContext>(provider => 
             provider.GetRequiredService<ApplicationDbContext>());
 
+        // Register database initialiser
+        services.AddScoped<ApplicationDbContextInitialiser>();
+
         return services;
     }
 }
