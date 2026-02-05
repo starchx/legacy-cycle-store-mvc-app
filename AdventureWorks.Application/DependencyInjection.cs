@@ -1,5 +1,7 @@
 using System.Reflection;
+using AdventureWorks.Application.Common.Behaviours;
 using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AdventureWorks.Application;
@@ -18,6 +20,11 @@ public static class DependencyInjection
         {
             cfg.RegisterServicesFromAssembly(assembly);
         });
+
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(UnhandledExceptionBehaviour<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehaviour<,>));
 
         return services;
     }
