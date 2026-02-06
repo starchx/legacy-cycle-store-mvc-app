@@ -16,9 +16,10 @@ public static class DependencyInjection
         {
             config.RegisterServicesFromAssembly(assembly);
             
-            // Register pipeline behaviors in order: UnhandledException -> Performance -> Logging -> Validation
+            // Register pipeline behaviors in order: UnhandledException -> Performance -> Authorization -> Logging -> Validation
             config.AddOpenBehavior(typeof(UnhandledExceptionBehaviour<,>));
             config.AddOpenBehavior(typeof(PerformanceBehaviour<,>));
+            config.AddOpenBehavior(typeof(AuthorizationBehaviour<,>));
             config.AddOpenBehavior(typeof(LoggingBehaviour<,>));
             config.AddOpenBehavior(typeof(ValidationBehaviour<,>));
         });
