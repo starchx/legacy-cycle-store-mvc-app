@@ -14,5 +14,9 @@ public class MappingProfile : Profile
             .ForMember(d => d.Name, opt => opt.MapFrom(s => s.Name))
             .ForMember(d => d.RowGuid, opt => opt.MapFrom(s => s.RowGuid))
             .ForMember(d => d.ModifiedDate, opt => opt.MapFrom(s => s.ModifiedDate));
+
+        // Product mappings
+        CreateMap<Product, ProductDto>();
+        CreateMap<Product, ProductDetailDto>();
     }
 }
