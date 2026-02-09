@@ -14,10 +14,16 @@ public static class DependencyInjection
         // Register FluentValidation validators
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-        // Register MediatR
+        // Register MediatR with pipeline behaviors
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+            
+            // Register pipeline behaviors in order
+            cfg.AddOpenBehavior(typeof(Common.Behaviours.UnhandledExceptionBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(Common.Behaviours.ValidationBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(Common.Behaviours.LoggingBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(Common.Behaviours.PerformanceBehaviour<,>));
         });
 
         return services;
