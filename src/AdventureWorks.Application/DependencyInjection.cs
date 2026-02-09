@@ -1,4 +1,5 @@
 using System.Reflection;
+using AdventureWorks.Application.Common.Behaviours;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +16,12 @@ public static class DependencyInjection
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+            
+            // Register pipeline behaviors in order: UnhandledException → Validation → Performance → Logging
+            cfg.AddOpenBehavior(typeof(UnhandledExceptionBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(ValidationBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(PerformanceBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(LoggingBehaviour<,>));
         });
 
         // Register FluentValidation validators from this assembly
