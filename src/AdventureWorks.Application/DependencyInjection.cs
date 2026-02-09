@@ -21,6 +21,7 @@ public static class DependencyInjection
             
             // Register pipeline behaviors in order
             cfg.AddOpenBehavior(typeof(Common.Behaviours.UnhandledExceptionBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(Common.Behaviours.AuthorizationBehaviour<,>));
             cfg.AddOpenBehavior(typeof(Common.Behaviours.ValidationBehaviour<,>));
             cfg.AddOpenBehavior(typeof(Common.Behaviours.LoggingBehaviour<,>));
             cfg.AddOpenBehavior(typeof(Common.Behaviours.PerformanceBehaviour<,>));
