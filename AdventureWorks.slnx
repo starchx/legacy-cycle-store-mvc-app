@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src\AdventureWorks.Domain\AdventureWorks.Domain.csproj" />
+    <Project Path="src\AdventureWorks.Application\AdventureWorks.Application.csproj" />
+    <Project Path="src\AdventureWorks.Infrastructure\AdventureWorks.Infrastructure.csproj" />
+    <Project Path="src\AdventureWorks.Web\AdventureWorks.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <!-- Test projects will be added in subsequent steps -->
+  </Folder>
+</Solution>
