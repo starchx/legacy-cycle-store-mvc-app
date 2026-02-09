@@ -5,4 +5,7 @@
     <Project Path="src/AdventureWorks.Infrastructure/AdventureWorks.Infrastructure.csproj" />
     <Project Path="src/AdventureWorks.Web/AdventureWorks.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AdventureWorks.Domain.UnitTests/AdventureWorks.Domain.UnitTests.csproj" />
+  </Folder>
 </Solution>
