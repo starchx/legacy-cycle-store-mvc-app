@@ -7,5 +7,9 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AdventureWorks.Domain.UnitTests/AdventureWorks.Domain.UnitTests.csproj" />
+    <Project Path="tests/AdventureWorks.Application.UnitTests/AdventureWorks.Application.UnitTests.csproj" />
+    <Project Path="tests/AdventureWorks.Application.FunctionalTests/AdventureWorks.Application.FunctionalTests.csproj" />
+    <Project Path="tests/AdventureWorks.Infrastructure.IntegrationTests/AdventureWorks.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/AdventureWorks.Web.AcceptanceTests/AdventureWorks.Web.AcceptanceTests.csproj" />
   </Folder>
 </Solution>
