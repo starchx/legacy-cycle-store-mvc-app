@@ -1,4 +1,4 @@
-﻿// T4 code generation is enabled for model 'D:\Adventureworks-Mvc\CycleStoreMvc2013\AdventureWorksMVC\Business\CycleModel.edmx'. 
+﻿// T4 code generation is enabled for model 'D:\Users\xchen\Documents\GitHub\legacy-cycle-store-mvc-app\AdventureWorksMVC\Business\CycleModel.edmx'. 
 // To enable legacy code generation, change the value of the 'Code Generation Strategy' designer
 // property to 'Legacy ObjectContext'. This property is available in the Properties Window when the model
 // is open in the designer.
