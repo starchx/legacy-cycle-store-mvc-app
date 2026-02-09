@@ -240,10 +240,10 @@ Update `appsettings.Development.json` connection string:
 
 ```bash
 # Restore packages
-dotnet restore
+dotnet restore AdventureWorks.slnx
 
 # Build solution
-dotnet build
+dotnet build AdventureWorks.slnx
 
 # Run Web API in development mode
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/AdventureWorks.Web

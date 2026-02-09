@@ -41,6 +41,20 @@ else
 
 app.UseHttpsRedirection();
 
+// Serve static files (CSS, JS, images)
+app.UseStaticFiles();
+
+// Map root endpoint to serve index.html
+app.MapGet("/", async (HttpContext context) =>
+{
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.SendFileAsync(Path.Combine(app.Environment.WebRootPath, "index.html"));
+})
+.WithTags("Home")
+.WithOpenApi()
+.WithName("Home")
+.WithDescription("Unicorn Bike Rentals home page");
+
 // Map health check endpoint
 app.MapGet("/health", () => Results.Ok(new { Status = "Healthy" }))
     .WithTags("Health")
