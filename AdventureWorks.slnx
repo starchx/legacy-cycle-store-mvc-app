@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AdventureWorks.Application/AdventureWorks.Application.csproj" />
+    <Project Path="src/AdventureWorks.Domain/AdventureWorks.Domain.csproj" />
+    <Project Path="src/AdventureWorks.Infrastructure/AdventureWorks.Infrastructure.csproj" />
+    <Project Path="src/AdventureWorks.Web/AdventureWorks.Web.csproj" />
+  </Folder>
+</Solution>
