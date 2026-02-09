@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AdventureWorks.Application/AdventureWorks.Application.csproj" />
+    <Project Path="src/AdventureWorks.Domain/AdventureWorks.Domain.csproj" />
+    <Project Path="src/AdventureWorks.Infrastructure/AdventureWorks.Infrastructure.csproj" />
+    <Project Path="src/AdventureWorks.Web/AdventureWorks.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AdventureWorks.Domain.UnitTests/AdventureWorks.Domain.UnitTests.csproj" />
+    <Project Path="tests/AdventureWorks.Application.UnitTests/AdventureWorks.Application.UnitTests.csproj" />
+    <Project Path="tests/AdventureWorks.Application.FunctionalTests/AdventureWorks.Application.FunctionalTests.csproj" />
+    <Project Path="tests/AdventureWorks.Infrastructure.IntegrationTests/AdventureWorks.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/AdventureWorks.Web.AcceptanceTests/AdventureWorks.Web.AcceptanceTests.csproj" />
+  </Folder>
+</Solution>
