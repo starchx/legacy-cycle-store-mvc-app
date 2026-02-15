@@ -1,4 +1,5 @@
 using CycleStore.Web.Filters;
+using CycleStore.Web.Services.Security;
 
 namespace CycleStore.Web.Extensions;
 
@@ -32,6 +33,36 @@ public static class ServiceCollectionExtensions
         services.AddResponseCompression(options =>
         {
             options.EnableForHttps = true;
+        });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Add security services
+    /// </summary>
+    public static IServiceCollection AddSecurityServices(this IServiceCollection services)
+    {
+        // Register JWT token service
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
+
+        // Register API key service
+        services.AddScoped<IApiKeyService, ApiKeyService>();
+
+        // Register input sanitization service
+        services.AddScoped<IInputSanitizationService, InputSanitizationService>();
+
+        // Register data protection service
+        services.AddScoped<IDataProtectionService, DataProtectionService>();
+
+        // Add anti-forgery services
+        services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+            options.Cookie.Name = "CycleStore.AntiForgery";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
         });
 
         return services;

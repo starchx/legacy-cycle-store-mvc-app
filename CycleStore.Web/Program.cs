@@ -8,13 +8,32 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 // Configure Serilog from appsettings.json
+var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production";
 var configuration = new ConfigurationBuilder()
     .SetBasePath(Directory.GetCurrentDirectory())
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-    .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", optional: true, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{environmentName}.json", optional: true, reloadOnChange: true)
     .AddEnvironmentVariables()
     .AddUserSecrets<Program>(optional: true)
     .Build();
+
+// Add Azure Key Vault for secrets management in non-development environments
+if (environmentName != "Development")
+{
+    try
+    {
+        var keyVaultUri = configuration["AzureKeyVault:VaultUri"];
+        if (!string.IsNullOrEmpty(keyVaultUri))
+        {
+            // Note: Azure Key Vault integration will be configured in builder
+            Log.Information("Azure Key Vault will be configured for secrets management");
+        }
+    }
+    catch (Exception ex)
+    {
+        Log.Warning(ex, "Azure Key Vault configuration failed, using existing configuration sources");
+    }
+}
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(configuration)
@@ -105,6 +124,19 @@ try
     // Add Web layer services
     builder.Services.AddWebServices();
 
+    // ===== Configure Security Services =====
+
+    // Add security services (JWT, API Key, Input Sanitization, Data Protection)
+    builder.Services.AddSecurityServices();
+
+    // Configure Data Protection with secure key storage
+    builder.Services.ConfigureDataProtection(builder.Configuration, builder.Environment);
+
+    // Configure ASP.NET Core Identity with strong password policies (if using Identity)
+    // Uncomment when Identity is fully integrated:
+    // builder.Services.ConfigureIdentity();
+    // builder.Services.ConfigurePasswordHasher();
+
     // Add ProblemDetails support
     builder.Services.AddProblemDetails();
 
@@ -193,22 +225,31 @@ try
 
     // ===== Middleware Pipeline (Order Matters!) =====
 
-    // 1. Request logging with correlation IDs (first to capture all requests)
+    // 1. Security headers (first to apply to all responses)
+    app.UseMiddleware<SecurityHeadersMiddleware>();
+
+    // 2. Request logging with correlation IDs (early to capture all requests)
     app.UseMiddleware<RequestLoggingMiddleware>();
 
-    // 2. Performance monitoring (early to measure total time)
+    // 3. Performance monitoring (early to measure total time)
     app.UseMiddleware<PerformanceMonitoringMiddleware>();
 
-    // 3. Global exception handling (catch any unhandled exceptions)
+    // 4. Global exception handling (catch any unhandled exceptions)
     app.UseMiddleware<ExceptionHandlingMiddleware>();
 
-    // 4. HTTPS redirection
+    // 5. HTTPS redirection (enforce HTTPS for all requests)
     app.UseHttpsRedirection();
 
-    // 4.5. WebOptimizer (before UseStaticFiles)
+    // 5.5. HSTS (HTTP Strict Transport Security) - automatic with HTTPS in production
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHsts();
+    }
+
+    // 6. WebOptimizer (before UseStaticFiles)
     app.UseWebOptimizer();
 
-    // 5. Static files with caching headers for performance
+    // 7. Static files with caching headers for performance
     app.UseStaticFiles(new StaticFileOptions
     {
         OnPrepareResponse = ctx =>
@@ -228,29 +269,36 @@ try
         }
     });
 
-    // 6. Routing
+    // 8. Routing
     app.UseRouting();
 
-    // 7. CORS (must be after UseRouting and before UseAuthentication)
+    // 9. CORS (must be after UseRouting and before UseAuthentication)
     var corsPolicy = app.Environment.IsDevelopment() ? "Development" : "Production";
     app.UseCors(corsPolicy);
 
-    // 8. Rate limiting (before authentication to protect auth endpoints)
+    // 10. Rate limiting (before authentication to protect auth endpoints)
     app.UseRateLimiter();
 
-    // 9. Authentication (must be before authorization)
+    // 11. API Key Authentication (for external service integrations)
+    app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
+
+    // 12. Authentication (must be before authorization)
     app.UseAuthentication();
 
-    // 10. Authorization
+    // 13. Authorization
     app.UseAuthorization();
 
-    // 11. Audit logging for sensitive operations
+    // 14. Anti-forgery token validation (for state-changing operations)
+    // Note: This is optional - can be disabled if using only API with JWT
+    // app.UseMiddleware<AntiForgeryMiddleware>();
+
+    // 15. Audit logging for sensitive operations
     app.UseMiddleware<AuditLoggingMiddleware>();
 
-    // 12. Response caching
+    // 16. Response caching
     app.UseResponseCaching();
 
-    // 13. Output caching
+    // 17. Output caching
     app.UseOutputCache();
 
     // ===== Endpoints =====
