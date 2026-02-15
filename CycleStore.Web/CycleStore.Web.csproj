@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CycleStore.Web</RootNamespace>
+    <AssemblyName>CycleStore.Web</AssemblyName>
+    <UserSecretsId>aspnet-CycleStore-Web-20240101</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ASP.NET Core 8.0 MVC -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.0" />
+
+    <!-- Entity Framework Core 8.0 -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- JSON Serialization - Newtonsoft.Json for backward compatibility -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+
+    <!-- Development Tools -->
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reference legacy source files temporarily during migration -->
+    <Compile Include="..\AdventureWorksMVC\Business\*.cs" Link="Legacy\Business\%(Filename)%(Extension)" Exclude="..\AdventureWorksMVC\Business\*.Designer.cs;..\AdventureWorksMVC\Business\*.Context.cs" />
+    <Compile Include="..\AdventureWorksMVC\Controllers\*.cs" Link="Legacy\Controllers\%(Filename)%(Extension)" />
+    <Compile Include="..\AdventureWorksMVC\Models\*.cs" Link="Legacy\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\AdventureWorksMVC\Helpers\*.cs" Link="Legacy\Helpers\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Copy static content from legacy project -->
+    <Content Include="..\AdventureWorksMVC\css\**\*" Link="wwwroot\css\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="..\AdventureWorksMVC\Images\**\*" Link="wwwroot\images\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="..\AdventureWorksMVC\favicon\**\*" Link="wwwroot\favicon\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Copy views from legacy project -->
+    <Content Include="..\AdventureWorksMVC\Views\**\*.cshtml" Link="Views\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\" />
+    <Folder Include="Controllers\" />
+    <Folder Include="Models\" />
+    <Folder Include="Views\" />
+    <Folder Include="Data\" />
+  </ItemGroup>
+
+</Project>
