@@ -145,16 +145,7 @@ try
     builder.Services.AddRazorPages();
 
     // Add WebOptimizer for bundling and minification
-    builder.Services.AddWebOptimizer(pipeline =>
-    {
-        // Bundle and minify CSS files
-        pipeline.AddCssBundle("/css/bundle.css", "css/site.css", "css/modern-styles.css")
-            .MinifyCssFiles();
-
-        // Bundle and minify JavaScript files
-        pipeline.AddJavaScriptBundle("/js/bundle.js", "js/site.js", "js/home.js")
-            .MinifyJavaScriptFiles();
-    });
+    builder.Services.AddWebOptimizer();
 
     var app = builder.Build();
 

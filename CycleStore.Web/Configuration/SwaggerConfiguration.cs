@@ -186,7 +186,8 @@ public class SwaggerDefaultValuesFilter : IOperationFilter
     {
         var apiDescription = context.ApiDescription;
 
-        operation.Deprecated |= apiDescription.IsDeprecated();
+        // Check if the API is deprecated (using CustomAttributes or ActionDescriptor)
+        operation.Deprecated |= apiDescription.CustomAttributes().OfType<ObsoleteAttribute>().Any();
 
         if (operation.Parameters == null)
             return;
