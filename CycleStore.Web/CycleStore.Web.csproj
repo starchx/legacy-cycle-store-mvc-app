@@ -60,4 +60,9 @@
     <Folder Include="Data\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\CycleStore.Application\CycleStore.Application.csproj" />
+    <ProjectReference Include="..\CycleStore.Infrastructure\CycleStore.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
