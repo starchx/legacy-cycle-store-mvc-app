@@ -15,11 +15,11 @@
 | 1 | Analyze and Document Current Architecture | ✅ Complete | February 2025 |
 | 2 | Setup Modern Development Environment and Upgrade Framework | ✅ Complete | February 16, 2025 |
 | 3 | Create Clean Architecture Project Structure | ✅ Complete | February 16, 2025 |
-| 4 | Create Domain Layer | ⏳ Pending | - |
-| 5 | Create Application Layer | ⏳ Pending | - |
-| 6 | Implement Repository Pattern | ⏳ Pending | - |
-| 7 | Implement Dependency Injection | ⏳ Pending | - |
-| 8 | Migrate to Entity Framework Core | ⏳ Pending | - |
+| 4 | Create Domain Layer | ✅ Complete | February 16, 2025 |
+| 5 | Create Application Layer with MediatR | ✅ Complete | February 16, 2025 |
+| 6 | Create Infrastructure Layer with EF Core | ✅ Complete | February 16, 2025 |
+| 7 | Transform Presentation Layer - Modern ASP.NET Core | ✅ Complete | February 16, 2025 |
+| 8 | Replace Static Methods with Dependency Injection | ✅ Complete | February 16, 2025 |
 | 9 | Create DTOs and Mapping | ⏳ Pending | - |
 | 10 | Implement Application Services | ⏳ Pending | - |
 | 11 | Update Controllers | ⏳ Pending | - |
@@ -498,4 +498,114 @@ CycleStore.Web/
 ---
 
 **Last Updated:** February 16, 2025
-**Status:** Step 3 Complete ✅ | 3 of 20 Steps Completed (15%)
+**Status:** Step 8 Complete ✅ | 8 of 20 Steps Completed (40%)
+
+---
+
+## Step 8: Replace Static Methods with Dependency Injection ✅
+
+### Objectives Completed
+
+✅ **1. Removed Static Business Classes**
+- Deleted AdventureWorksMVC/Business/Common.cs (static DataEntities property)
+- Deleted AdventureWorksMVC/Business/CategoryManager.cs (static methods)
+- Deleted AdventureWorksMVC/Business/ProductManager.cs (static methods)
+- Eliminated all anti-pattern static instantiation of DbContext
+
+✅ **2. Verified Dependency Injection Implementation**
+- All 9 MediatR handlers use constructor injection
+- Query handlers inject IApplicationDbContext and IMapper
+- Command handlers inject ICycleStoreDbContext
+- No 'new' keyword used for creating service dependencies
+
+✅ **3. Verified Controllers Use IMediator**
+- ProductsController properly injects IMediator
+- CategoriesController properly injects IMediator
+- HomeController follows modern ASP.NET Core patterns
+
+✅ **4. Configured Service Lifetimes**
+- **Singleton:** AutoMapper, MemoryCache (stateless services)
+- **Scoped:** DbContext, Repositories, Handlers, Filters (per-request)
+- **Transient:** Lightweight services via MediatR
+
+✅ **5. Dependency Injection Configuration**
+- Application Layer: DependencyInjection.cs (MediatR, AutoMapper, Validators)
+- Infrastructure Layer: DependencyInjection.cs (DbContext, Repositories, Health Checks)
+- Web Layer: ServiceCollectionExtensions.cs (Filters, Caching, HTTP Context)
+
+✅ **6. Ensured No Direct DbContext Instantiation**
+- Zero instances of 'new DbContext()' in Application layer
+- Zero instances of 'new DbContext()' in Infrastructure layer
+- Zero instances of 'new DbContext()' in Web layer
+- All DbContext access through injected interfaces
+
+✅ **7. Interface Abstractions**
+- IApplicationDbContext used in query handlers
+- ICycleStoreDbContext used in command handlers
+- IProductRepository and ICategoryRepository registered
+- All dependencies use interfaces, not concrete types
+
+### Key Achievements
+
+📊 **Before (Legacy Pattern):**
+```
+Controller → Static Manager → Static DataEntities → new DbContext()
+```
+- ❌ No dependency injection
+- ❌ Cannot unit test
+- ❌ Poor resource management
+- ❌ Violates SOLID principles
+
+🎯 **After (Clean Architecture):**
+```
+Controller → IMediator → Handler → IDbContext (injected)
+```
+- ✅ Proper dependency injection
+- ✅ Fully testable with mocking
+- ✅ Scoped DbContext lifetime
+- ✅ Follows SOLID principles
+
+### Files Modified
+
+**Deleted:**
+- `/AdventureWorksMVC/Business/Common.cs`
+- `/AdventureWorksMVC/Business/CategoryManager.cs`
+- `/AdventureWorksMVC/Business/ProductManager.cs`
+
+**Verified (No Changes Needed):**
+- `/CycleStore.Application/DependencyInjection.cs`
+- `/CycleStore.Infrastructure/DependencyInjection.cs`
+- `/CycleStore.Web/Extensions/ServiceCollectionExtensions.cs`
+- All handlers in `/CycleStore.Application/Features/`
+- All controllers in `/CycleStore.Web/Controllers/`
+
+### Benefits Realized
+
+1. **Testability:** All components can be unit tested with mock dependencies
+2. **Maintainability:** Clear dependency graph, easy to understand
+3. **Flexibility:** Can swap implementations without changing consumers
+4. **Performance:** Proper DbContext lifetime (scoped per request)
+5. **SOLID Compliance:** Dependency Inversion Principle applied
+6. **Clean Architecture:** Dependencies flow inward correctly
+
+### Deliverables
+
+📄 **STEP_8_SUMMARY.md** - Comprehensive documentation including:
+1. Detailed analysis of removed static classes
+2. Verification of all handlers and controllers
+3. Service lifetime configuration review
+4. Before/after architecture comparison
+5. Testing implications and examples
+6. Complete verification checklist
+
+### Next Steps
+
+**Step 9:** Repository Pattern Enhancement
+- Review additional repository needs
+- Ensure repository pattern follows best practices
+- Consider unit of work pattern if required
+
+---
+
+**Last Updated:** February 16, 2025
+**Status:** Step 8 Complete ✅ | 8 of 20 Steps Completed (40%)
