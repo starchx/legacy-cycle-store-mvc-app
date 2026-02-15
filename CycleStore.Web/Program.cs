@@ -3,6 +3,8 @@ using CycleStore.Infrastructure;
 using CycleStore.Web.Configuration;
 using CycleStore.Web.Extensions;
 using CycleStore.Web.Middleware;
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 // Configure Serilog
@@ -39,16 +41,26 @@ try
     builder.Services.AddSwaggerGen();
     SwaggerConfiguration.Configure(builder.Services);
 
-    // Add CORS
-    builder.Services.AddCors(options =>
-    {
-        options.AddPolicy("AllowAll", policy =>
-        {
-            policy.AllowAnyOrigin()
-                  .AllowAnyMethod()
-                  .AllowAnyHeader();
-        });
-    });
+    // Configure CORS with environment-specific policies
+    builder.Services.ConfigureCorsPolicy(builder.Configuration, builder.Environment);
+
+    // Configure JWT Authentication
+    builder.Services.ConfigureJwtAuthentication(builder.Configuration);
+
+    // Configure Authorization Policies
+    builder.Services.ConfigureAuthorizationPolicies();
+
+    // Configure Rate Limiting
+    builder.Services.ConfigureRateLimiting(builder.Configuration);
+
+    // Configure Caching (Redis + Response + Output)
+    builder.Services.ConfigureCaching(builder.Configuration);
+
+    // Configure Health Checks
+    builder.Services.ConfigureHealthChecks(builder.Configuration);
+
+    // Configure API Versioning
+    builder.Services.ConfigureApiVersioning(builder.Configuration);
 
     // Add Application and Infrastructure layers
     builder.Services.AddApplication();
@@ -57,9 +69,8 @@ try
     // Add Web layer services
     builder.Services.AddWebServices();
 
-    // Add authentication and authorization
-    builder.Services.AddAuthentication();
-    builder.Services.AddAuthorization();
+    // Add ProblemDetails support
+    builder.Services.AddProblemDetails();
 
     var app = builder.Build();
 
@@ -80,19 +91,79 @@ try
         app.UseHsts();
     }
 
-    // Global exception handling middleware
+    // ===== Middleware Pipeline (Order Matters!) =====
+
+    // 1. Request logging with correlation IDs (first to capture all requests)
+    app.UseMiddleware<RequestLoggingMiddleware>();
+
+    // 2. Performance monitoring (early to measure total time)
+    app.UseMiddleware<PerformanceMonitoringMiddleware>();
+
+    // 3. Global exception handling (catch any unhandled exceptions)
     app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+    // 4. HTTPS redirection
     app.UseHttpsRedirection();
+
+    // 5. Static files
     app.UseStaticFiles();
 
+    // 6. Routing
     app.UseRouting();
 
-    app.UseCors("AllowAll");
+    // 7. CORS (must be after UseRouting and before UseAuthentication)
+    var corsPolicy = app.Environment.IsDevelopment() ? "Development" : "Production";
+    app.UseCors(corsPolicy);
 
+    // 8. Rate limiting (before authentication to protect auth endpoints)
+    app.UseRateLimiter();
+
+    // 9. Authentication (must be before authorization)
     app.UseAuthentication();
+
+    // 10. Authorization
     app.UseAuthorization();
 
+    // 11. Audit logging for sensitive operations
+    app.UseMiddleware<AuditLoggingMiddleware>();
+
+    // 12. Response caching
+    app.UseResponseCaching();
+
+    // 13. Output caching
+    app.UseOutputCache();
+
+    // ===== Endpoints =====
+
+    // Health checks endpoint
+    app.MapHealthChecks("/health", new HealthCheckOptions
+    {
+        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
+        Predicate = _ => true
+    });
+
+    // Health checks for liveness probe (basic check)
+    app.MapHealthChecks("/health/live", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("live"),
+        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+    });
+
+    // Health checks for readiness probe (includes database)
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("ready"),
+        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+    });
+
+    // Health checks UI (optional, for monitoring dashboard)
+    app.MapHealthChecksUI(options =>
+    {
+        options.UIPath = "/health-ui";
+        options.ApiPath = "/health-ui-api";
+    });
+
+    // Map controllers
     app.MapControllers();
 
     Log.Information("CycleStore Web Application started successfully");
