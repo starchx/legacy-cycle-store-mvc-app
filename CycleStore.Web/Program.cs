@@ -7,14 +7,17 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
-// Configure Serilog
+// Configure Serilog from appsettings.json
+var configuration = new ConfigurationBuilder()
+    .SetBasePath(Directory.GetCurrentDirectory())
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", optional: true, reloadOnChange: true)
+    .AddEnvironmentVariables()
+    .AddUserSecrets<Program>(optional: true)
+    .Build();
+
 Log.Logger = new LoggerConfiguration()
-    .MinimumLevel.Information()
-    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
-    .MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Information)
-    .Enrich.FromLogContext()
-    .WriteTo.Console()
-    .WriteTo.File("logs/cyclestore-.txt", rollingInterval: RollingInterval.Day)
+    .ReadFrom.Configuration(configuration)
     .CreateLogger();
 
 try
@@ -23,8 +26,11 @@ try
 
     var builder = WebApplication.CreateBuilder(args);
 
-    // Add Serilog
+    // Add Serilog from configuration
     builder.Host.UseSerilog();
+
+    // ===== Register Configuration Settings with Validation =====
+    builder.Services.AddConfigurationSettings(builder.Configuration);
 
     // Add services to the container
     builder.Services.AddControllers()
@@ -73,6 +79,18 @@ try
     builder.Services.AddProblemDetails();
 
     var app = builder.Build();
+
+    // ===== Validate Configuration Settings on Startup =====
+    try
+    {
+        app.Services.ValidateConfigurationSettings();
+        Log.Information("Configuration validation completed successfully");
+    }
+    catch (Exception ex)
+    {
+        Log.Fatal(ex, "Configuration validation failed");
+        throw;
+    }
 
     // Configure the HTTP request pipeline
     if (app.Environment.IsDevelopment())
