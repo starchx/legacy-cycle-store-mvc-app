@@ -199,3 +199,152 @@ All tables follow these conventions:
 - Money columns: `money` type with precision (19, 4)
 - Unique constraints: Named as `AK_<TableName>_<ColumnName>`
 - Foreign keys: Named as `FK_<DependentTable>_<PrincipalTable>_<ForeignKeyColumn>`
+
+## Additional Resources
+
+### Documentation
+- **[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)** - Comprehensive database schema documentation including tables, relationships, indexes, and data types
+- **[DEPLOYMENT.md](../../../../DEPLOYMENT.md)** - Complete deployment guide with step-by-step instructions for all environments
+- **[database-backup-strategy.md](Scripts/database-backup-strategy.md)** - Database backup and disaster recovery procedures
+
+### Scripts Directory (`Scripts/`)
+
+#### Deployment Scripts
+- **`deploy-production.ps1` / `deploy-production.sh`** - Automated production deployment with safety checks and rollback capability
+- **`generate-migration-bundle.ps1` / `generate-migration-bundle.sh`** - Generate self-contained migration bundles for production
+- **`generate-idempotent-scripts.ps1` / `generate-idempotent-scripts.sh`** - Generate idempotent SQL scripts for manual deployment
+
+#### Maintenance Scripts
+- **`rollback-migration.sql`** - Template for creating rollback scripts for disaster recovery
+- **`apply-initial-migration-existing-db.sql`** - Script to register initial migration on existing databases
+- **`verify-schema.sql`** - Script to verify database schema integrity
+
+### Usage Examples
+
+#### Generate Migration Bundle for Production
+```powershell
+# Windows
+cd CycleStore.Infrastructure/Data/Migrations/Scripts
+.\generate-migration-bundle.ps1 -Configuration Release -Output "./publish/efbundle"
+
+# Linux/macOS
+cd CycleStore.Infrastructure/Data/Migrations/Scripts
+./generate-migration-bundle.sh Release ./publish/efbundle
+```
+
+#### Generate Idempotent SQL Scripts
+```powershell
+# Windows
+.\generate-idempotent-scripts.ps1 -Output "./sql-scripts"
+
+# Linux/macOS
+./generate-idempotent-scripts.sh 0 "" ./sql-scripts
+```
+
+#### Deploy to Production with Full Safety Checks
+```powershell
+# Windows
+.\deploy-production.ps1 -ConnectionString "Server=prod-server;Database=CYCLE_STORE;..."
+
+# Linux/macOS
+./deploy-production.sh --connection "Server=prod-server;Database=CYCLE_STORE;..."
+```
+
+### Database Health Checks
+
+The application includes comprehensive health checks for database monitoring:
+
+- **`/health`** - Overall application health including database connectivity
+- **`/health/ready`** - Readiness check including database schema version verification
+- **`/health/database-detailed`** - Detailed database health with migration status
+- **`/health/database-schema-version`** - Schema version and pending migrations check
+
+Health check endpoints return:
+- Database connectivity status
+- Applied migrations count
+- Pending migrations count (with warnings if any exist)
+- Latest migration ID
+- Schema version
+
+### Connection Resilience
+
+The application is configured with automatic retry policies for transient database failures:
+
+**Configuration** (`appsettings.json`):
+```json
+{
+  "Database": {
+    "MaxRetryCount": 3,
+    "MaxRetryDelay": 30,
+    "CommandTimeout": 30,
+    "EnableSensitiveDataLogging": false,
+    "EnableDetailedErrors": false
+  }
+}
+```
+
+**Features:**
+- Automatic retry on transient failures (connection timeouts, deadlocks, etc.)
+- Exponential backoff between retries
+- Configurable retry count and delay
+- Connection pooling for optimal performance
+
+## Migration Deployment Strategies
+
+### Strategy 1: Automatic (Development)
+- **When:** Development environment only
+- **How:** Migrations applied automatically on application startup
+- **Pros:** Fast, convenient for rapid development
+- **Cons:** No manual review, less control
+
+### Strategy 2: Migration Bundle (Staging/Production)
+- **When:** Staging and production deployments
+- **How:** Self-contained executable applies migrations
+- **Pros:** No .NET runtime needed on database server, fast deployment
+- **Cons:** Requires pre-deployment step to generate bundle
+
+### Strategy 3: SQL Scripts (Production)
+- **When:** Production deployments requiring manual review
+- **How:** Generate and review SQL scripts before execution
+- **Pros:** Full control, auditable, can be reviewed by DBAs
+- **Cons:** More manual steps, requires SQL tools
+
+**Recommendation:** Use Strategy 3 (SQL Scripts) for production deployments to maintain full control and enable thorough review.
+
+## Emergency Procedures
+
+### Rollback After Failed Migration
+
+1. **Stop the application** to prevent further database access
+2. **Assess database state** - Check migration history and schema integrity
+3. **Restore from backup** (fastest method):
+   ```sql
+   ALTER DATABASE [CYCLE_STORE] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+   RESTORE DATABASE [CYCLE_STORE] FROM DISK = 'backup-file.bak' WITH REPLACE;
+   ALTER DATABASE [CYCLE_STORE] SET MULTI_USER;
+   ```
+4. **Redeploy previous application version**
+5. **Notify stakeholders** and document the incident
+
+### Contact Information
+
+- **Database Administrator:** [Your DBA contact]
+- **DevOps Team:** [Your DevOps contact]
+- **Emergency Hotline:** [Your emergency contact]
+
+## Compliance and Auditing
+
+All database migrations should be:
+- **Reviewed** by at least one team member before production
+- **Tested** in staging environment
+- **Documented** with clear descriptions and purposes
+- **Logged** in the deployment tracking system
+- **Backed up** before and after deployment
+
+Maintain audit trail including:
+- Migration timestamp
+- Applied by (user/system)
+- Environment (dev/staging/production)
+- Success/failure status
+- Any issues encountered
+- Rollback actions taken (if applicable)

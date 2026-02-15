@@ -35,6 +35,13 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
+        // Get database configuration options
+        var maxRetryCount = configuration.GetValue<int>("Database:MaxRetryCount", 3);
+        var maxRetryDelay = configuration.GetValue<int>("Database:MaxRetryDelay", 30);
+        var commandTimeout = configuration.GetValue<int>("Database:CommandTimeout", 30);
+        var enableSensitiveDataLogging = configuration.GetValue<bool>("Database:EnableSensitiveDataLogging", false);
+        var enableDetailedErrors = configuration.GetValue<bool>("Database:EnableDetailedErrors", false);
+
         // Register DbContext with SQL Server
         services.AddDbContext<CycleStoreDbContext>((serviceProvider, options) =>
         {
@@ -46,15 +53,30 @@ public static class DependencyInjection
                 sqlOptions =>
                 {
                     sqlOptions.MigrationsAssembly(typeof(CycleStoreDbContext).Assembly.FullName);
+
+                    // Configure connection resilience (retry policy for transient failures)
                     sqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 3,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
+                        maxRetryCount: maxRetryCount,
+                        maxRetryDelay: TimeSpan.FromSeconds(maxRetryDelay),
                         errorNumbersToAdd: null);
-                    sqlOptions.CommandTimeout(30);
+
+                    // Set command timeout
+                    sqlOptions.CommandTimeout(commandTimeout);
                 });
 
             // Add the interceptor
             options.AddInterceptors(interceptor);
+
+            // Configure logging and diagnostics
+            if (enableSensitiveDataLogging)
+            {
+                options.EnableSensitiveDataLogging();
+            }
+
+            if (enableDetailedErrors)
+            {
+                options.EnableDetailedErrors();
+            }
         });
 
         // Register the DbContext interface
@@ -65,11 +87,17 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
 
-        // Add health checks
+        // Register custom health checks
         services.AddHealthChecks()
             .AddDbContextCheck<CycleStoreDbContext>(
                 name: "database",
-                tags: new[] { "db", "sql", "sqlserver" });
+                tags: new[] { "db", "sql", "sqlserver", "ready" })
+            .AddCheck<DatabaseHealthCheck>(
+                name: "database-detailed",
+                tags: new[] { "db", "sql", "ready" })
+            .AddCheck<DatabaseSchemaVersionHealthCheck>(
+                name: "database-schema-version",
+                tags: new[] { "db", "schema", "ready" });
 
         return services;
     }
