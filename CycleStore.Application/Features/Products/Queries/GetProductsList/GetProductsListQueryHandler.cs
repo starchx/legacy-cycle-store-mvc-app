@@ -24,7 +24,10 @@ public class GetProductsListQueryHandler : IRequestHandler<GetProductsListQuery,
 
     public async Task<PaginatedList<ProductDto>> Handle(GetProductsListQuery request, CancellationToken cancellationToken)
     {
-        var query = _context.Products.AsQueryable();
+        // Use AsNoTracking() for read-only queries to improve performance
+        var query = _context.Products
+            .AsNoTracking()
+            .AsQueryable();
 
         // Filter by active status
         if (request.ActiveOnly)
@@ -71,6 +74,7 @@ public class GetProductsListQueryHandler : IRequestHandler<GetProductsListQuery,
         if (subcategoryIds.Any())
         {
             var subcategories = await _context.ProductSubcategories
+                .AsNoTracking()
                 .Where(s => subcategoryIds.Contains(s.Id))
                 .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
 

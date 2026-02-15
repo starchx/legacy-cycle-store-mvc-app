@@ -246,6 +246,9 @@ try
         app.UseHsts();
     }
 
+    // 5.6. Response compression (must be before UseStaticFiles and other middleware)
+    app.UseResponseCompression();
+
     // 6. WebOptimizer (before UseStaticFiles)
     app.UseWebOptimizer();
 

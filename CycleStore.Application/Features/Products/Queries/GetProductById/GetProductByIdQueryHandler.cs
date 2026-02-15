@@ -23,7 +23,9 @@ public class GetProductByIdQueryHandler : IRequestHandler<GetProductByIdQuery, P
 
     public async Task<ProductDto?> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
     {
+        // Use AsNoTracking() for read-only queries to improve performance
         var product = await _context.Products
+            .AsNoTracking()
             .Where(p => p.Id == request.Id)
             .ProjectTo<ProductDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(cancellationToken);
@@ -32,6 +34,7 @@ public class GetProductByIdQueryHandler : IRequestHandler<GetProductByIdQuery, P
         if (product?.ProductSubcategoryId != null)
         {
             var subcategory = await _context.ProductSubcategories
+                .AsNoTracking()
                 .Where(s => s.Id == product.ProductSubcategoryId)
                 .Select(s => s.Name)
                 .FirstOrDefaultAsync(cancellationToken);

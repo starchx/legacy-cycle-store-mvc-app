@@ -75,13 +75,14 @@ public class ProductsController : ControllerBase
     /// <response code="429">Too many requests - rate limit exceeded</response>
     /// <response code="500">Internal server error occurred</response>
     [HttpGet]
+    [ResponseCache(Duration = 600, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "*" })]
     [SwaggerOperation(
         Summary = "Get all products",
         Description = "Retrieves a paginated, sortable, and filterable list of all products in the catalog",
         OperationId = "GetAllProducts",
         Tags = new[] { "Products" }
     )]
-    [ProducesResponseType(typeof(ApiResponse<IEnumerable<object>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
@@ -92,7 +93,7 @@ public class ProductsController : ControllerBase
         var query = new GetProductsListQuery();
         var result = await _mediator.Send(query);
 
-        return Ok(ApiResponse<IEnumerable<object>>.SuccessResponse(
+        return Ok(ApiResponse<object>.SuccessResponse(
             result,
             "Products retrieved successfully",
             HttpContext.Items["CorrelationId"]?.ToString(),
@@ -135,6 +136,7 @@ public class ProductsController : ControllerBase
     /// <response code="429">Too many requests - rate limit exceeded</response>
     /// <response code="500">Internal server error occurred</response>
     [HttpGet("{id:int}", Name = "GetProductById")]
+    [ResponseCache(Duration = 1800, Location = ResponseCacheLocation.Any, VaryByHeader = "Accept,Accept-Language")]
     [SwaggerOperation(
         Summary = "Get product by ID",
         Description = "Retrieves detailed information about a specific product including pricing, inventory, and related resources",
@@ -202,6 +204,7 @@ public class ProductsController : ControllerBase
     /// <response code="429">Too many requests - rate limit exceeded</response>
     /// <response code="500">Internal server error occurred</response>
     [HttpGet("category/{categoryId:int}", Name = "GetProductsByCategory")]
+    [ResponseCache(Duration = 900, Location = ResponseCacheLocation.Any, VaryByHeader = "Accept")]
     [SwaggerOperation(
         Summary = "Get products by category",
         Description = "Retrieves all products that belong to a specific product category",

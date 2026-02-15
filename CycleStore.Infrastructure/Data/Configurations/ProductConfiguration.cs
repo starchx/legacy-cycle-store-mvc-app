@@ -183,6 +183,19 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasDatabaseName("AK_Product_rowguid")
             .IsUnique();
 
+        // Performance indexes for frequently queried columns
+        builder.HasIndex(p => p.ProductSubcategoryId)
+            .HasDatabaseName("IX_Product_ProductSubcategoryID")
+            .HasFilter("[ProductSubcategoryID] IS NOT NULL");
+
+        builder.HasIndex(p => new { p.SellStartDate, p.SellEndDate, p.DiscontinuedDate })
+            .HasDatabaseName("IX_Product_SellDates")
+            .HasFilter("[DiscontinuedDate] IS NULL");
+
+        builder.HasIndex(p => p.Color)
+            .HasDatabaseName("IX_Product_Color")
+            .HasFilter("[Color] IS NOT NULL");
+
         // Ignore domain events collection (not persisted)
         builder.Ignore(p => p.DomainEvents);
         builder.Ignore(p => p.IsActive);

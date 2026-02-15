@@ -23,7 +23,9 @@ public class GetCategoryByNameQueryHandler : IRequestHandler<GetCategoryByNameQu
 
     public async Task<CategoryDto?> Handle(GetCategoryByNameQuery request, CancellationToken cancellationToken)
     {
+        // Use AsNoTracking() for read-only queries to improve performance
         return await _context.ProductCategories
+            .AsNoTracking()
             .Where(c => c.Name == request.Name)
             .ProjectTo<CategoryDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(cancellationToken);

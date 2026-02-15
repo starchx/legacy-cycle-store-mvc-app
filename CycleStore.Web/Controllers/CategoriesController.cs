@@ -75,6 +75,7 @@ public class CategoriesController : ControllerBase
     /// <response code="429">Too many requests - rate limit exceeded</response>
     /// <response code="500">Internal server error occurred</response>
     [HttpGet(Name = "GetAllCategories")]
+    [ResponseCache(Duration = 1800, Location = ResponseCacheLocation.Any, VaryByHeader = "Accept")]
     [SwaggerOperation(
         Summary = "Get all main categories",
         Description = "Retrieves all top-level product categories with their subcategories for navigation and filtering",
@@ -136,6 +137,7 @@ public class CategoriesController : ControllerBase
     /// <response code="429">Too many requests - rate limit exceeded</response>
     /// <response code="500">Internal server error occurred</response>
     [HttpGet("{name}", Name = "GetCategoryByName")]
+    [ResponseCache(Duration = 1800, Location = ResponseCacheLocation.Any, VaryByHeader = "Accept")]
     [SwaggerOperation(
         Summary = "Get category by name",
         Description = "Retrieves detailed information about a specific category including all its subcategories",
@@ -211,6 +213,7 @@ public class CategoriesController : ControllerBase
     /// <response code="429">Too many requests - rate limit exceeded</response>
     /// <response code="500">Internal server error occurred</response>
     [HttpGet("subcategories/{subcategoryName}", Name = "GetSubcategoryByName")]
+    [ResponseCache(Duration = 1800, Location = ResponseCacheLocation.Any, VaryByHeader = "Accept")]
     [SwaggerOperation(
         Summary = "Get subcategory by name",
         Description = "Retrieves detailed information about a specific subcategory including its parent category",

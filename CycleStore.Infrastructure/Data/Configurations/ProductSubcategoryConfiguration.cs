@@ -59,6 +59,10 @@ public class ProductSubcategoryConfiguration : IEntityTypeConfiguration<ProductS
             .HasDatabaseName("AK_ProductSubcategory_rowguid")
             .IsUnique();
 
+        // Performance index for frequently queried foreign key
+        builder.HasIndex(ps => ps.ProductCategoryId)
+            .HasDatabaseName("IX_ProductSubcategory_ProductCategoryID");
+
         // Foreign key relationship with ProductCategory
         builder.HasOne<ProductCategory>()
             .WithMany()

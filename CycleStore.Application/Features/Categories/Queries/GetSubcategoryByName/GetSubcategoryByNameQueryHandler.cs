@@ -23,7 +23,9 @@ public class GetSubcategoryByNameQueryHandler : IRequestHandler<GetSubcategoryBy
 
     public async Task<SubcategoryDto?> Handle(GetSubcategoryByNameQuery request, CancellationToken cancellationToken)
     {
+        // Use AsNoTracking() for read-only queries to improve performance
         var subcategory = await _context.ProductSubcategories
+            .AsNoTracking()
             .Where(s => s.Name == request.Name)
             .ProjectTo<SubcategoryDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(cancellationToken);
@@ -32,6 +34,7 @@ public class GetSubcategoryByNameQueryHandler : IRequestHandler<GetSubcategoryBy
         if (subcategory != null)
         {
             var categoryName = await _context.ProductCategories
+                .AsNoTracking()
                 .Where(c => c.Id == subcategory.ProductCategoryId)
                 .Select(c => c.Name)
                 .FirstOrDefaultAsync(cancellationToken);

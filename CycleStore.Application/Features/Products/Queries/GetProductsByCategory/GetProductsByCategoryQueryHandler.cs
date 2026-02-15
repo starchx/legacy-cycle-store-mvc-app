@@ -25,13 +25,16 @@ public class GetProductsByCategoryQueryHandler : IRequestHandler<GetProductsByCa
     public async Task<List<ProductDto>> Handle(GetProductsByCategoryQuery request, CancellationToken cancellationToken)
     {
         // Get all subcategory IDs for the specified category
+        // Use AsNoTracking() for read-only queries to improve performance
         var subcategoryIds = await _context.ProductSubcategories
+            .AsNoTracking()
             .Where(s => s.ProductCategoryId == request.CategoryId)
             .Select(s => s.Id)
             .ToListAsync(cancellationToken);
 
         // Get all products in those subcategories
         var products = await _context.Products
+            .AsNoTracking()
             .Where(p => p.ProductSubcategoryId.HasValue && subcategoryIds.Contains(p.ProductSubcategoryId.Value))
             .OrderBy(p => p.Name)
             .ProjectTo<ProductDto>(_mapper.ConfigurationProvider)
@@ -39,6 +42,7 @@ public class GetProductsByCategoryQueryHandler : IRequestHandler<GetProductsByCa
 
         // Load subcategory names
         var subcategories = await _context.ProductSubcategories
+            .AsNoTracking()
             .Where(s => subcategoryIds.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
 

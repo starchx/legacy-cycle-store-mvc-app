@@ -24,7 +24,9 @@ public class GetMainCategoriesQueryHandler : IRequestHandler<GetMainCategoriesQu
 
     public async Task<List<CategoryDto>> Handle(GetMainCategoriesQuery request, CancellationToken cancellationToken)
     {
+        // Use AsNoTracking() for read-only queries to improve performance
         return await _context.ProductCategories
+            .AsNoTracking()
             .OrderBy(c => c.Name)
             .ProjectTo<CategoryDto>(_mapper.ConfigurationProvider)
             .ToListAsync(cancellationToken);

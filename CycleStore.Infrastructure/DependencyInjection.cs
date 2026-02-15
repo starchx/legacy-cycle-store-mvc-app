@@ -1,5 +1,6 @@
 using CycleStore.Application.Common.Interfaces;
 using CycleStore.Domain.Interfaces;
+using CycleStore.Infrastructure.Caching;
 using CycleStore.Infrastructure.Data;
 using CycleStore.Infrastructure.Data.Interceptors;
 using CycleStore.Infrastructure.Data.Repositories;
@@ -89,6 +90,9 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
 
+        // Register caching services
+        services.AddSingleton<ICacheService, CacheService>();
+
         // Register monitoring and metrics services
         services.AddScoped<IMetricsService, MetricsService>();
         services.AddScoped<BusinessMetricsService>();
@@ -158,6 +162,9 @@ public static class DependencyInjection
         // Register repositories
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+        // Register caching services
+        services.AddSingleton<ICacheService, CacheService>();
 
         // Add health checks
         services.AddHealthChecks()

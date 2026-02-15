@@ -29,10 +29,34 @@ public static class ServiceCollectionExtensions
         // Add Memory Cache
         services.AddMemoryCache();
 
-        // Add Response Compression
+        // Add Response Compression with Brotli and GZip
         services.AddResponseCompression(options =>
         {
             options.EnableForHttps = true;
+            options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProvider>();
+            options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
+            options.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes.Concat(new[]
+            {
+                "application/json",
+                "application/javascript",
+                "text/json",
+                "text/css",
+                "text/html",
+                "text/plain",
+                "image/svg+xml"
+            });
+        });
+
+        // Configure Brotli compression level
+        services.Configure<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProviderOptions>(options =>
+        {
+            options.Level = System.IO.Compression.CompressionLevel.Fastest;
+        });
+
+        // Configure GZip compression level
+        services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(options =>
+        {
+            options.Level = System.IO.Compression.CompressionLevel.Fastest;
         });
 
         return services;
