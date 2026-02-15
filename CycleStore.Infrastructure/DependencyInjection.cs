@@ -3,10 +3,12 @@ using CycleStore.Domain.Interfaces;
 using CycleStore.Infrastructure.Data;
 using CycleStore.Infrastructure.Data.Interceptors;
 using CycleStore.Infrastructure.Data.Repositories;
+using CycleStore.Infrastructure.Monitoring;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace CycleStore.Infrastructure;
 
@@ -86,6 +88,10 @@ public static class DependencyInjection
         // Register repositories
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+        // Register monitoring and metrics services
+        services.AddScoped<IMetricsService, MetricsService>();
+        services.AddScoped<BusinessMetricsService>();
 
         // Register custom health checks
         services.AddHealthChecks()

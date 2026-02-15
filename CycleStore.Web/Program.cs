@@ -18,6 +18,13 @@ var configuration = new ConfigurationBuilder()
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(configuration)
+    .Enrich.FromLogContext()
+    .Enrich.WithMachineName()
+    .Enrich.WithThreadId()
+    .Enrich.WithProcessId()
+    .Enrich.WithProcessName()
+    .Enrich.WithEnvironmentName()
+    .Enrich.WithProperty("Application", "CycleStore")
     .CreateLogger();
 
 try
@@ -28,6 +35,29 @@ try
 
     // Add Serilog from configuration
     builder.Host.UseSerilog();
+
+    // Add Application Insights telemetry
+    var appInsightsConnectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
+    if (!string.IsNullOrEmpty(appInsightsConnectionString))
+    {
+        builder.Services.AddApplicationInsightsTelemetry(options =>
+        {
+            options.ConnectionString = appInsightsConnectionString;
+            options.EnableAdaptiveSampling = builder.Configuration.GetValue<bool>("ApplicationInsights:EnableAdaptiveSampling", true);
+            options.EnablePerformanceCounterCollectionModule = builder.Configuration.GetValue<bool>("ApplicationInsights:EnablePerformanceCounterCollectionModule", true);
+            options.EnableDependencyTrackingTelemetryModule = builder.Configuration.GetValue<bool>("ApplicationInsights:EnableDependencyTrackingTelemetryModule", true);
+            options.EnableRequestTrackingTelemetryModule = builder.Configuration.GetValue<bool>("ApplicationInsights:EnableRequestTrackingTelemetryModule", true);
+            options.EnableEventCounterCollectionModule = builder.Configuration.GetValue<bool>("ApplicationInsights:EnableEventCounterCollectionModule", true);
+            options.EnableHeartbeat = builder.Configuration.GetValue<bool>("ApplicationInsights:EnableHeartbeat", true);
+            options.DeveloperMode = builder.Configuration.GetValue<bool>("ApplicationInsights:DeveloperMode", false);
+        });
+
+        Log.Information("Application Insights telemetry enabled with connection string");
+    }
+    else
+    {
+        Log.Warning("Application Insights connection string not configured. Telemetry will not be sent to Application Insights.");
+    }
 
     // ===== Register Configuration Settings with Validation =====
     builder.Services.AddConfigurationSettings(builder.Configuration);
