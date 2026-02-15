@@ -112,15 +112,51 @@ try
     if (app.Environment.IsDevelopment())
     {
         app.UseDeveloperExceptionPage();
-        app.UseSwagger();
-        app.UseSwaggerUI(c =>
+
+        // Enable Swagger middleware
+        app.UseSwagger(options =>
         {
-            c.SwaggerEndpoint("/swagger/v1/swagger.json", "CycleStore API V1");
-            c.RoutePrefix = "api-docs";
+            options.RouteTemplate = "swagger/{documentName}/swagger.json";
+        });
+
+        // Enable Swagger UI with custom configuration
+        app.UseSwaggerUI(options =>
+        {
+            // Build a swagger endpoint for each API version
+            var provider = app.Services.GetRequiredService<Asp.Versioning.ApiExplorer.IApiVersionDescriptionProvider>();
+            foreach (var description in provider.ApiVersionDescriptions)
+            {
+                options.SwaggerEndpoint(
+                    $"/swagger/{description.GroupName}/swagger.json",
+                    $"CycleStore API {description.GroupName.ToUpperInvariant()}");
+            }
+
+            // Customize Swagger UI
+            options.RoutePrefix = "api-docs";
+            options.DocumentTitle = "CycleStore API Documentation";
+            options.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.List);
+            options.DefaultModelsExpandDepth(2);
+            options.DisplayRequestDuration();
+            options.EnableDeepLinking();
+            options.EnableFilter();
+            options.ShowExtensions();
+            options.EnableValidator();
+
+            // Custom CSS for branding
+            options.InjectStylesheet("/css/swagger-custom.css");
         });
     }
     else
     {
+        // Enable Swagger in production for API consumers
+        app.UseSwagger(options =>
+        {
+            options.RouteTemplate = "swagger/{documentName}/swagger.json";
+        });
+
+        // Optionally enable Swagger UI in production (consider security)
+        // app.UseSwaggerUI(...);
+
         app.UseExceptionHandler("/Error");
         app.UseHsts();
     }
