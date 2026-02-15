@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="error-page">
+    <div class="error-content">
+        <h1 class="error-title">Oops! Something went wrong</h1>
+
+        @if (ViewBag.ErrMsg != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                <h2>@ViewBag.ErrMsg</h2>
+            </div>
+        }
+        else
+        {
+            <p class="error-message">We're sorry, but an unexpected error has occurred.</p>
+        }
+
+        <div class="error-actions">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Return to Home</a>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .error-page {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .error-content {
+            max-width: 600px;
+            padding: 2rem;
+        }
+
+        .error-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #dc3545;
+        }
+
+        .error-message {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #666;
+        }
+
+        .error-actions {
+            margin-top: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            text-decoration: none;
+            border-radius: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #503b75;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3d2d5a;
+        }
+    </style>
+}

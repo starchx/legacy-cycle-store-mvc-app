@@ -59,6 +59,10 @@
     <!-- Distributed Caching -->
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="8.0.0" />
     <PackageReference Include="StackExchange.Redis" Version="2.7.10" />
+
+    <!-- Asset Pipeline - Bundling and Minification -->
+    <PackageReference Include="LigerShark.WebOptimizer.Core" Version="3.0.422" />
+    <PackageReference Include="LigerShark.WebOptimizer.Sass" Version="3.0.119" />
   </ItemGroup>
 
   <!--<ItemGroup>

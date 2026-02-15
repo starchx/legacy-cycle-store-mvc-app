@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="home-page">
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Welcome to Unicorn Bike Rentals</h1>
+            <p class="lead">Discover the perfect bike for your next adventure</p>
+            @if (ViewBag.ErrMsg != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @ViewBag.ErrMsg
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="products-section">
+        <div class="products-grid">
+            @if (Model != null)
+            {
+                <div class="product-categories">
+                    @* Product categories will be rendered here dynamically *@
+                </div>
+            }
+            else
+            {
+                <div class="text-center">
+                    <p>Loading products...</p>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

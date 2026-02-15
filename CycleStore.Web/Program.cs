@@ -78,6 +78,22 @@ try
     // Add ProblemDetails support
     builder.Services.AddProblemDetails();
 
+    // Add Razor Pages and MVC views support
+    builder.Services.AddControllersWithViews();
+    builder.Services.AddRazorPages();
+
+    // Add WebOptimizer for bundling and minification
+    builder.Services.AddWebOptimizer(pipeline =>
+    {
+        // Bundle and minify CSS files
+        pipeline.AddCssBundle("/css/bundle.css", "css/site.css", "css/modern-styles.css")
+            .MinifyCssFiles();
+
+        // Bundle and minify JavaScript files
+        pipeline.AddJavaScriptBundle("/js/bundle.js", "js/site.js", "js/home.js")
+            .MinifyJavaScriptFiles();
+    });
+
     var app = builder.Build();
 
     // ===== Validate Configuration Settings on Startup =====
@@ -123,8 +139,28 @@ try
     // 4. HTTPS redirection
     app.UseHttpsRedirection();
 
-    // 5. Static files
-    app.UseStaticFiles();
+    // 4.5. WebOptimizer (before UseStaticFiles)
+    app.UseWebOptimizer();
+
+    // 5. Static files with caching headers for performance
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        OnPrepareResponse = ctx =>
+        {
+            // Cache static files for 1 year in production
+            if (!app.Environment.IsDevelopment())
+            {
+                const int durationInSeconds = 60 * 60 * 24 * 365; // 1 year
+                ctx.Context.Response.Headers.Append("Cache-Control", $"public,max-age={durationInSeconds}");
+            }
+            else
+            {
+                // In development, use shorter cache duration
+                const int durationInSeconds = 60 * 5; // 5 minutes
+                ctx.Context.Response.Headers.Append("Cache-Control", $"public,max-age={durationInSeconds}");
+            }
+        }
+    });
 
     // 6. Routing
     app.UseRouting();
@@ -183,6 +219,14 @@ try
 
     // Map controllers
     app.MapControllers();
+
+    // Map default MVC route for views
+    app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}");
+
+    // Map Razor Pages
+    app.MapRazorPages();
 
     Log.Information("CycleStore Web Application started successfully");
     app.Run();
