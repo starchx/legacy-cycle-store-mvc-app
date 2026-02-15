@@ -1,0 +1,99 @@
+# CycleStore Code Owners
+#
+# This file defines code ownership for the CycleStore repository.
+# When a pull request is created, the code owners are automatically
+# requested for review.
+#
+# Format: path/to/files @username @team
+#
+# More info: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+# Unless a later match takes precedence, these owners will be requested for review
+* @cyclestore-team @lead-architect
+
+# Domain Layer - Business Logic
+/CycleStore.Domain/ @domain-experts @lead-architect
+/CycleStore.Domain/Entities/ @domain-experts
+/CycleStore.Domain/ValueObjects/ @domain-experts
+/CycleStore.Domain/Interfaces/ @domain-experts @backend-team
+
+# Application Layer - Use Cases
+/CycleStore.Application/ @backend-team @lead-architect
+/CycleStore.Application/Commands/ @backend-team
+/CycleStore.Application/Queries/ @backend-team
+/CycleStore.Application/DTOs/ @backend-team @frontend-team
+/CycleStore.Application/Validators/ @backend-team
+
+# Infrastructure Layer - Data & External Services
+/CycleStore.Infrastructure/ @backend-team @devops-team
+/CycleStore.Infrastructure/Data/ @database-admins @backend-team
+/CycleStore.Infrastructure/Data/Migrations/ @database-admins
+/CycleStore.Infrastructure/Caching/ @backend-team @devops-team
+/CycleStore.Infrastructure/Monitoring/ @devops-team
+
+# Presentation Layer - Web & API
+/CycleStore.Web/ @backend-team @frontend-team
+/CycleStore.Web/Controllers/ @backend-team
+/CycleStore.Web/Views/ @frontend-team
+/CycleStore.Web/wwwroot/ @frontend-team
+/CycleStore.Web/Middleware/ @backend-team
+/CycleStore.Web/Configuration/ @backend-team @devops-team
+
+# Testing
+*.Tests/ @qa-team @backend-team
+/CycleStore.Domain.Tests/ @domain-experts @qa-team
+/CycleStore.Application.Tests/ @backend-team @qa-team
+/CycleStore.Infrastructure.Tests/ @backend-team @qa-team
+/CycleStore.Web.Tests/ @backend-team @qa-team
+
+# Documentation
+*.md @tech-writers @lead-architect
+/docs/ @tech-writers
+README.md @tech-writers @lead-architect
+ARCHITECTURE.md @lead-architect @domain-experts
+API.md @backend-team @tech-writers
+DATABASE.md @database-admins @tech-writers
+
+# CI/CD and DevOps
+/.github/ @devops-team
+/.github/workflows/ @devops-team
+/scripts/ @devops-team
+docker-compose.yml @devops-team
+Dockerfile @devops-team
+.dockerignore @devops-team
+
+# Configuration Files
+appsettings*.json @devops-team @backend-team
+*.csproj @lead-architect @backend-team
+*.sln @lead-architect
+Directory.Build.props @lead-architect @devops-team
+
+# Security
+SECURITY.md @security-team @lead-architect
+/CycleStore.Web/Services/Security/ @security-team
+
+# Database Migrations (Require extra scrutiny)
+/CycleStore.Infrastructure/Data/Migrations/*.cs @database-admins @lead-architect @backend-team
+
+# Critical Configuration (Require multiple approvers)
+/CycleStore.Web/Program.cs @lead-architect @backend-team
+/CycleStore.Infrastructure/Data/CycleStoreDbContext.cs @database-admins @lead-architect
+
+# Performance-Critical Code
+/CycleStore.Infrastructure/Caching/ @backend-team @performance-team
+/CycleStore.Application/Queries/ @backend-team @performance-team
+
+# Authentication & Authorization
+/CycleStore.Web/Configuration/IdentityConfiguration.cs @security-team @backend-team
+/CycleStore.Web/Configuration/JwtConfiguration.cs @security-team @backend-team
+/CycleStore.Web/Middleware/AuthenticationMiddleware.cs @security-team @backend-team
+
+# External Integrations
+/CycleStore.Infrastructure/Services/ @backend-team @integration-team
+
+# Package Dependencies (Require security review)
+packages.lock.json @security-team @devops-team
+
+# GitHub Configuration
+CODEOWNERS @lead-architect

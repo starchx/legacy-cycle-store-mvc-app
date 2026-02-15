@@ -1,0 +1,387 @@
+name: CD Pipeline
+
+on:
+  workflow_run:
+    workflows: ["CI Pipeline"]
+    types:
+      - completed
+    branches: [main, develop, release/**]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+      skip_smoke_tests:
+        description: 'Skip smoke tests'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  AZURE_WEBAPP_NAME: 'cyclestore-app'
+  DOCKER_IMAGE: 'ghcr.io/${{ github.repository }}/cyclestore-web'
+
+jobs:
+  determine-environment:
+    name: Determine Deployment Environment
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    outputs:
+      environment: ${{ steps.set-env.outputs.environment }}
+      deploy: ${{ steps.set-env.outputs.deploy }}
+
+    steps:
+    - name: Determine environment
+      id: set-env
+      run: |
+        if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          ENV="${{ github.event.inputs.environment }}"
+          DEPLOY="true"
+        elif [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+          ENV="production"
+          DEPLOY="true"
+        elif [[ "${{ github.ref }}" == "refs/heads/develop" ]]; then
+          ENV="development"
+          DEPLOY="true"
+        elif [[ "${{ github.ref }}" =~ refs/heads/release/.* ]]; then
+          ENV="staging"
+          DEPLOY="true"
+        else
+          ENV="none"
+          DEPLOY="false"
+        fi
+        echo "environment=$ENV" >> $GITHUB_OUTPUT
+        echo "deploy=$DEPLOY" >> $GITHUB_OUTPUT
+        echo "Determined environment: $ENV (deploy: $DEPLOY)"
+
+  deploy-development:
+    name: Deploy to Development
+    runs-on: ubuntu-latest
+    needs: determine-environment
+    if: needs.determine-environment.outputs.environment == 'development' && needs.determine-environment.outputs.deploy == 'true'
+    environment:
+      name: development
+      url: https://cyclestore-dev.azurewebsites.net
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Login to Azure
+      uses: azure/login@v2
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS_DEV }}
+
+    - name: Run Database Migrations
+      run: |
+        dotnet tool install --global dotnet-ef
+        dotnet ef database update --project CycleStore.Infrastructure --startup-project CycleStore.Web --connection "${{ secrets.DB_CONNECTION_STRING_DEV }}"
+
+    - name: Deploy to Azure App Service (Development Slot)
+      uses: azure/webapps-deploy@v3
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        slot-name: development
+        package: CycleStore.Web
+
+    - name: Run Smoke Tests
+      if: ${{ !inputs.skip_smoke_tests }}
+      run: |
+        sleep 30  # Wait for app to warm up
+        curl -f https://cyclestore-dev.azurewebsites.net/health || exit 1
+        curl -f https://cyclestore-dev.azurewebsites.net/health/ready || exit 1
+
+    - name: Notify Deployment Success
+      if: success()
+      run: |
+        echo "✅ Deployment to Development successful!"
+
+    - name: Rollback on Failure
+      if: failure()
+      run: |
+        echo "❌ Deployment failed, initiating rollback..."
+        az webapp deployment slot swap --resource-group cyclestore-rg --name ${{ env.AZURE_WEBAPP_NAME }} --slot development --target-slot previous-dev
+
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: determine-environment
+    if: needs.determine-environment.outputs.environment == 'staging' && needs.determine-environment.outputs.deploy == 'true'
+    environment:
+      name: staging
+      url: https://cyclestore-staging.azurewebsites.net
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Login to Azure
+      uses: azure/login@v2
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS_STAGING }}
+
+    - name: Create Staging Deployment Slot
+      run: |
+        az webapp deployment slot create \
+          --name ${{ env.AZURE_WEBAPP_NAME }} \
+          --resource-group cyclestore-rg \
+          --slot staging-blue \
+          --configuration-source ${{ env.AZURE_WEBAPP_NAME }}
+
+    - name: Run Database Migrations
+      run: |
+        dotnet tool install --global dotnet-ef
+        dotnet ef database update --project CycleStore.Infrastructure --startup-project CycleStore.Web --connection "${{ secrets.DB_CONNECTION_STRING_STAGING }}"
+
+    - name: Deploy to Staging Slot (Blue)
+      uses: azure/webapps-deploy@v3
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        slot-name: staging-blue
+        package: CycleStore.Web
+
+    - name: Run Smoke Tests on Blue Slot
+      if: ${{ !inputs.skip_smoke_tests }}
+      run: |
+        sleep 30
+        curl -f https://cyclestore-staging-blue.azurewebsites.net/health || exit 1
+        curl -f https://cyclestore-staging-blue.azurewebsites.net/health/ready || exit 1
+
+    - name: Blue-Green Swap
+      run: |
+        echo "Swapping staging-blue to staging..."
+        az webapp deployment slot swap \
+          --resource-group cyclestore-rg \
+          --name ${{ env.AZURE_WEBAPP_NAME }} \
+          --slot staging-blue \
+          --target-slot staging
+
+    - name: Verify Swap
+      run: |
+        sleep 15
+        curl -f https://cyclestore-staging.azurewebsites.net/health || exit 1
+
+    - name: Rollback on Failure
+      if: failure()
+      run: |
+        echo "❌ Deployment failed, rolling back..."
+        az webapp deployment slot swap \
+          --resource-group cyclestore-rg \
+          --name ${{ env.AZURE_WEBAPP_NAME }} \
+          --slot staging-blue \
+          --target-slot staging
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: determine-environment
+    if: needs.determine-environment.outputs.environment == 'production' && needs.determine-environment.outputs.deploy == 'true'
+    environment:
+      name: production
+      url: https://cyclestore.azurewebsites.net
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Login to Azure
+      uses: azure/login@v2
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS_PROD }}
+
+    - name: Create Production Deployment Slot (Blue)
+      run: |
+        az webapp deployment slot create \
+          --name ${{ env.AZURE_WEBAPP_NAME }} \
+          --resource-group cyclestore-prod-rg \
+          --slot blue \
+          --configuration-source ${{ env.AZURE_WEBAPP_NAME }}
+
+    - name: Run Database Migrations (with Backup)
+      run: |
+        echo "Creating database backup..."
+        az sql db export \
+          --resource-group cyclestore-prod-rg \
+          --server cyclestore-sql-server \
+          --name CycleStoreDB \
+          --admin-user ${{ secrets.SQL_ADMIN_USER }} \
+          --admin-password ${{ secrets.SQL_ADMIN_PASSWORD }} \
+          --storage-key-type StorageAccessKey \
+          --storage-key ${{ secrets.STORAGE_ACCOUNT_KEY }} \
+          --storage-uri "https://cyclestorebackups.blob.core.windows.net/backups/backup-$(date +%Y%m%d-%H%M%S).bacpac"
+
+        echo "Running migrations..."
+        dotnet tool install --global dotnet-ef
+        dotnet ef database update --project CycleStore.Infrastructure --startup-project CycleStore.Web --connection "${{ secrets.DB_CONNECTION_STRING_PROD }}"
+
+    - name: Deploy to Blue Slot
+      uses: azure/webapps-deploy@v3
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        slot-name: blue
+        package: CycleStore.Web
+
+    - name: Run Comprehensive Smoke Tests
+      if: ${{ !inputs.skip_smoke_tests }}
+      run: |
+        echo "Running smoke tests on blue slot..."
+        sleep 45  # Wait for production app to fully initialize
+
+        # Health checks
+        curl -f https://cyclestore-blue.azurewebsites.net/health || exit 1
+        curl -f https://cyclestore-blue.azurewebsites.net/health/ready || exit 1
+        curl -f https://cyclestore-blue.azurewebsites.net/health/live || exit 1
+
+        # Critical endpoint checks
+        curl -f -I https://cyclestore-blue.azurewebsites.net/ || exit 1
+        curl -f -I https://cyclestore-blue.azurewebsites.net/api/v1/health || exit 1
+
+        echo "All smoke tests passed!"
+
+    - name: Blue-Green Swap to Production
+      run: |
+        echo "Swapping blue slot to production..."
+        az webapp deployment slot swap \
+          --resource-group cyclestore-prod-rg \
+          --name ${{ env.AZURE_WEBAPP_NAME }} \
+          --slot blue \
+          --target-slot production
+
+    - name: Verify Production Deployment
+      run: |
+        sleep 20
+        curl -f https://cyclestore.azurewebsites.net/health || exit 1
+        curl -f https://cyclestore.azurewebsites.net/health/ready || exit 1
+
+    - name: Monitor Application Health
+      run: |
+        echo "Monitoring application for 2 minutes..."
+        for i in {1..8}; do
+          sleep 15
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://cyclestore.azurewebsites.net/health)
+          if [ $STATUS -ne 200 ]; then
+            echo "Health check failed with status $STATUS"
+            exit 1
+          fi
+          echo "Health check $i/8 passed"
+        done
+
+    - name: Rollback on Failure
+      if: failure()
+      run: |
+        echo "❌ Production deployment failed, initiating automatic rollback..."
+        az webapp deployment slot swap \
+          --resource-group cyclestore-prod-rg \
+          --name ${{ env.AZURE_WEBAPP_NAME }} \
+          --slot blue \
+          --target-slot production
+
+        echo "Rollback completed. Previous version restored."
+
+    - name: Create Release Tag
+      if: success()
+      run: |
+        git config user.name "GitHub Actions"
+        git config user.email "actions@github.com"
+        TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+        git tag -a "release-$TIMESTAMP" -m "Production release $TIMESTAMP"
+        git push origin "release-$TIMESTAMP"
+
+    - name: Notify Deployment Success
+      if: success()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: success
+        text: '🚀 Production deployment successful!'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+
+    - name: Notify Deployment Failure
+      if: failure()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: failure
+        text: '❌ Production deployment failed and was rolled back!'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+
+  post-deployment-tests:
+    name: Post-Deployment Validation
+    runs-on: ubuntu-latest
+    needs: [deploy-development, deploy-staging, deploy-production]
+    if: always() && (needs.deploy-development.result == 'success' || needs.deploy-staging.result == 'success' || needs.deploy-production.result == 'success')
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Determine deployed environment
+      id: env
+      run: |
+        if [[ "${{ needs.deploy-production.result }}" == "success" ]]; then
+          echo "url=https://cyclestore.azurewebsites.net" >> $GITHUB_OUTPUT
+          echo "env=production" >> $GITHUB_OUTPUT
+        elif [[ "${{ needs.deploy-staging.result }}" == "success" ]]; then
+          echo "url=https://cyclestore-staging.azurewebsites.net" >> $GITHUB_OUTPUT
+          echo "env=staging" >> $GITHUB_OUTPUT
+        else
+          echo "url=https://cyclestore-dev.azurewebsites.net" >> $GITHUB_OUTPUT
+          echo "env=development" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Run Synthetic Monitoring Tests
+      run: |
+        echo "Running synthetic tests against ${{ steps.env.outputs.url }}..."
+
+        # Test home page
+        response=$(curl -s -w "%{http_code}" ${{ steps.env.outputs.url }})
+        if [[ $response != *"200"* ]]; then
+          echo "Home page test failed"
+          exit 1
+        fi
+
+        # Test API endpoints
+        api_response=$(curl -s -w "%{http_code}" ${{ steps.env.outputs.url }}/api/v1/health)
+        if [[ $api_response != *"200"* ]]; then
+          echo "API health check failed"
+          exit 1
+        fi
+
+        echo "All synthetic tests passed!"
+
+    - name: Performance Baseline Check
+      run: |
+        echo "Checking response times..."
+        RESPONSE_TIME=$(curl -o /dev/null -s -w '%{time_total}\n' ${{ steps.env.outputs.url }})
+        echo "Response time: ${RESPONSE_TIME}s"
+
+        # Alert if response time > 3 seconds
+        if (( $(echo "$RESPONSE_TIME > 3.0" | bc -l) )); then
+          echo "::warning::Response time (${RESPONSE_TIME}s) exceeds 3 second threshold"
+        fi
+
+    - name: Update Application Insights
+      if: steps.env.outputs.env == 'production'
+      run: |
+        echo "Logging deployment event to Application Insights..."
+        # This would typically use Azure CLI or REST API
+        # az rest --method post --uri "..." --body "..."

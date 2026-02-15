@@ -1,0 +1,220 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=CYCLE_STORE;Integrated Security=true;TrustServerCertificate=true;MultipleActiveResultSets=true",
+    "Redis": ""
+  },
+  "Serilog": {
+    "Using": ["Serilog.Sinks.Console", "Serilog.Sinks.File", "Serilog.Sinks.Seq", "Serilog.Exceptions"],
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft": "Warning",
+        "Microsoft.EntityFrameworkCore": "Information",
+        "Microsoft.AspNetCore": "Warning",
+        "Microsoft.AspNetCore.Hosting": "Information",
+        "Microsoft.AspNetCore.Mvc": "Warning",
+        "Microsoft.AspNetCore.Routing": "Warning",
+        "System": "Warning",
+        "System.Net.Http.HttpClient": "Warning",
+        "CycleStore": "Information",
+        "CycleStore.Application": "Information",
+        "CycleStore.Infrastructure": "Information",
+        "CycleStore.Web": "Information"
+      }
+    },
+    "WriteTo": [
+      {
+        "Name": "Console",
+        "Args": {
+          "theme": "Serilog.Sinks.SystemConsole.Themes.AnsiConsoleTheme::Code, Serilog.Sinks.Console",
+          "outputTemplate": "[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}",
+          "restrictedToMinimumLevel": "Information"
+        }
+      },
+      {
+        "Name": "File",
+        "Args": {
+          "path": "logs/cyclestore-.log",
+          "rollingInterval": "Day",
+          "retainedFileCountLimit": 31,
+          "fileSizeLimitBytes": 104857600,
+          "rollOnFileSizeLimit": true,
+          "shared": false,
+          "outputTemplate": "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] [{SourceContext}] [CorrelationId: {CorrelationId}] {Message:lj} {Properties:j}{NewLine}{Exception}",
+          "restrictedToMinimumLevel": "Information"
+        }
+      },
+      {
+        "Name": "File",
+        "Args": {
+          "path": "logs/cyclestore-errors-.log",
+          "rollingInterval": "Day",
+          "retainedFileCountLimit": 90,
+          "fileSizeLimitBytes": 104857600,
+          "rollOnFileSizeLimit": true,
+          "outputTemplate": "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] [{SourceContext}] [CorrelationId: {CorrelationId}] {Message:lj} {Properties:j}{NewLine}{Exception}",
+          "restrictedToMinimumLevel": "Warning"
+        }
+      },
+      {
+        "Name": "Seq",
+        "Args": {
+          "serverUrl": "http://localhost:5341",
+          "apiKey": "",
+          "restrictedToMinimumLevel": "Information"
+        }
+      }
+    ],
+    "Enrich": [
+      "FromLogContext",
+      "WithMachineName",
+      "WithThreadId",
+      "WithProcessId",
+      "WithProcessName",
+      "WithEnvironmentName",
+      "WithExceptionDetails"
+    ],
+    "Properties": {
+      "Application": "CycleStore",
+      "Environment": "Production"
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning",
+      "Microsoft.EntityFrameworkCore": "Information"
+    }
+  },
+  "AllowedHosts": "*",
+  "Cors": {
+    "AllowedOrigins": ["http://localhost:3000", "http://localhost:4200", "http://localhost:5000"],
+    "ApiAllowedOrigins": ["http://localhost:3000", "http://localhost:4200"],
+    "MobileAllowedOrigins": ["capacitor://localhost", "ionic://localhost", "http://localhost"]
+  },
+  "JwtSettings": {
+    "SecretKey": "YourSuperSecretKeyThatIsAtLeast32CharactersLong!ChangeThisInProduction",
+    "Issuer": "CycleStore.Api",
+    "Audience": "CycleStore.Client",
+    "ExpirationMinutes": 60,
+    "RefreshTokenExpirationDays": 7
+  },
+  "Authentication": {
+    "Schemes": {
+      "Bearer": {
+        "ValidAudiences": ["cyclestore-api"],
+        "ValidIssuer": "cyclestore-api"
+      }
+    }
+  },
+  "RateLimiting": {
+    "Global": {
+      "PermitLimit": 1000,
+      "WindowMinutes": 1
+    },
+    "Api": {
+      "PermitLimit": 100,
+      "WindowMinutes": 1
+    },
+    "Auth": {
+      "PermitLimit": 5,
+      "WindowMinutes": 15
+    },
+    "Sliding": {
+      "PermitLimit": 50,
+      "WindowSeconds": 30
+    },
+    "TokenBucket": {
+      "TokenLimit": 100,
+      "ReplenishmentSeconds": 10,
+      "TokensPerPeriod": 20
+    }
+  },
+  "Performance": {
+    "SlowRequestThresholdMs": 1000
+  },
+  "Caching": {
+    "Response": {
+      "MaximumBodySize": 1048576,
+      "SizeLimit": 104857600
+    },
+    "Output": {
+      "DefaultExpirationMinutes": 5,
+      "ProductsExpirationMinutes": 10,
+      "CategoriesExpirationMinutes": 30,
+      "StaticExpirationHours": 24
+    },
+    "Redis": {
+      "InstanceName": "CycleStore:",
+      "ConnectTimeoutMs": 5000,
+      "SyncTimeoutMs": 5000
+    },
+    "Memory": {
+      "SizeLimit": 104857600,
+      "CompactionPercentage": 0.25,
+      "ExpirationScanFrequencyMinutes": 5
+    }
+  },
+  "AuditLogging": {
+    "Enabled": true,
+    "SensitiveEndpoints": [
+      "/api/products",
+      "/api/categories",
+      "/api/orders",
+      "/api/customers",
+      "/api/users"
+    ]
+  },
+  "ApiVersioning": {
+    "Method": "UrlSegment"
+  },
+  "Application": {
+    "Name": "CycleStore API",
+    "Version": "1.0.0",
+    "Environment": "Production",
+    "Description": "CycleStore - Bicycle E-Commerce Platform",
+    "ContactEmail": "support@cyclestore.com",
+    "BaseUrl": "http://localhost:5000",
+    "ShowDetailedErrors": false,
+    "EnableApiDocumentation": true,
+    "EnableHealthChecks": true
+  },
+  "Database": {
+    "MaxRetryCount": 3,
+    "MaxRetryDelay": 30,
+    "CommandTimeout": 30,
+    "EnableSensitiveDataLogging": false,
+    "EnableDetailedErrors": false
+  },
+  "ApplicationInsights": {
+    "ConnectionString": "",
+    "EnableAdaptiveSampling": true,
+    "EnablePerformanceCounterCollectionModule": true,
+    "EnableDependencyTrackingTelemetryModule": true,
+    "EnableRequestTrackingTelemetryModule": true,
+    "EnableEventCounterCollectionModule": true,
+    "EnableHeartbeat": true,
+    "DeveloperMode": false
+  },
+  "Observability": {
+    "Seq": {
+      "Enabled": true,
+      "ServerUrl": "http://localhost:5341",
+      "ApiKey": ""
+    },
+    "Elasticsearch": {
+      "Enabled": false,
+      "Url": "http://localhost:9200",
+      "IndexFormat": "cyclestore-logs-{0:yyyy.MM}"
+    },
+    "Metrics": {
+      "EnableBusinessMetrics": true,
+      "EnablePerformanceMetrics": true,
+      "EnableCustomMetrics": true
+    },
+    "Tracing": {
+      "EnableDistributedTracing": true,
+      "SampleRate": 1.0
+    }
+  }
+}

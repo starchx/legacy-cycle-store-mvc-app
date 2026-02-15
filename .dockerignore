@@ -1,0 +1,74 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+LICENSE
+docs/
+
+# Build artifacts
+**/bin/
+**/obj/
+**/out/
+**/TestResults/
+**/.vs/
+**/.vscode/
+**/.idea/
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/
+**/.nuget/
+
+# Test coverage
+**/coverage/
+**/.coverage
+**/*.coveragexml
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Logs
+logs/
+*.log
+
+# Docker
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+
+# CI/CD
+.github/
+azure-pipelines.yml
+
+# IDE
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.cache
+
+# Legacy code
+AdventureWorksMVC/
+
+# Database files
+*.mdf
+*.ldf
+*.sql
+
+# Environment files
+.env
+.env.*
+!.env.example
