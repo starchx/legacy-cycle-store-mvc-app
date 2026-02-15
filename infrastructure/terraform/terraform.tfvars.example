@@ -1,0 +1,36 @@
+# Project Configuration
+project_name = "cyclestore"
+environment  = "development"
+location     = "East US"
+
+# App Service Configuration
+app_service_sku = "B1" # B1 for dev, P1v3 for production
+
+# SQL Server Configuration
+sql_admin_username          = "sqladmin"
+sql_admin_password          = "YourStrongPassword123!"
+sql_azuread_admin_login     = "admin@yourdomain.com"
+sql_azuread_admin_object_id = "00000000-0000-0000-0000-000000000000"
+sql_database_sku            = "S0" # S0 for dev, S3 for production
+
+# Redis Configuration
+redis_capacity = 0 # 0 for dev, 1+ for production
+redis_family   = "C"
+redis_sku      = "Basic" # Basic for dev, Standard/Premium for production
+
+# Alert Configuration
+alert_email = "admin@yourdomain.com"
+
+# CORS Configuration
+allowed_origins = [
+  "https://yourdomain.com",
+  "https://www.yourdomain.com"
+]
+
+# Common Tags
+common_tags = {
+  Project     = "CycleStore"
+  ManagedBy   = "Terraform"
+  Environment = "Development"
+  CostCenter  = "IT"
+}
