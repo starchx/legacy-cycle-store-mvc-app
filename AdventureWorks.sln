@@ -13,6 +13,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventureWorks.Infrastructu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventureWorks.Web", "src\AdventureWorks.Web\AdventureWorks.Web.csproj", "{5136CF18-7BBA-4970-A484-7D7E5DAD8360}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{C263AAC2-06D9-4336-AD3C-E8094D14D0BA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventureWorks.Domain.UnitTests", "tests\AdventureWorks.Domain.UnitTests\AdventureWorks.Domain.UnitTests.csproj", "{3A19FD49-CA54-4389-B52B-E2F46F7FF694}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventureWorks.Application.UnitTests", "tests\AdventureWorks.Application.UnitTests\AdventureWorks.Application.UnitTests.csproj", "{D3C49EB4-C4C5-4D60-B9E0-6A4E81A2A709}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventureWorks.Infrastructure.IntegrationTests", "tests\AdventureWorks.Infrastructure.IntegrationTests\AdventureWorks.Infrastructure.IntegrationTests.csproj", "{5572DA33-A03C-461F-A3C6-C93AC31EE3BD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -38,11 +46,26 @@ Global
 		{5136CF18-7BBA-4970-A484-7D7E5DAD8360}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5136CF18-7BBA-4970-A484-7D7E5DAD8360}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5136CF18-7BBA-4970-A484-7D7E5DAD8360}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3A19FD49-CA54-4389-B52B-E2F46F7FF694}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3A19FD49-CA54-4389-B52B-E2F46F7FF694}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3A19FD49-CA54-4389-B52B-E2F46F7FF694}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3A19FD49-CA54-4389-B52B-E2F46F7FF694}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3C49EB4-C4C5-4D60-B9E0-6A4E81A2A709}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3C49EB4-C4C5-4D60-B9E0-6A4E81A2A709}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3C49EB4-C4C5-4D60-B9E0-6A4E81A2A709}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3C49EB4-C4C5-4D60-B9E0-6A4E81A2A709}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5572DA33-A03C-461F-A3C6-C93AC31EE3BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5572DA33-A03C-461F-A3C6-C93AC31EE3BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5572DA33-A03C-461F-A3C6-C93AC31EE3BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5572DA33-A03C-461F-A3C6-C93AC31EE3BD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{53FDF105-9918-42A6-8F70-F835367798D4} = {349C901D-0D37-48F8-B8A7-73E66020156C}
 		{F6725CDB-3C9B-4827-B877-0DDDB5D1CA79} = {349C901D-0D37-48F8-B8A7-73E66020156C}
 		{642D8059-F919-49FF-A88A-AE3ACF215058} = {349C901D-0D37-48F8-B8A7-73E66020156C}
 		{5136CF18-7BBA-4970-A484-7D7E5DAD8360} = {349C901D-0D37-48F8-B8A7-73E66020156C}
+		{3A19FD49-CA54-4389-B52B-E2F46F7FF694} = {C263AAC2-06D9-4336-AD3C-E8094D14D0BA}
+		{D3C49EB4-C4C5-4D60-B9E0-6A4E81A2A709} = {C263AAC2-06D9-4336-AD3C-E8094D14D0BA}
+		{5572DA33-A03C-461F-A3C6-C93AC31EE3BD} = {C263AAC2-06D9-4336-AD3C-E8094D14D0BA}
 	EndGlobalSection
 EndGlobal
