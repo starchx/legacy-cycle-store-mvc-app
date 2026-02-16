@@ -1,18 +1,153 @@
-## Modernize and Containerize Legacy MVC .NET application with Entity Framework to .NET Core with Entity Framework Core - Part 1
+# AdventureWorks Clean Architecture
 
-There are tens of thousands of .NET applications running across the world, many of which are ASP.NET web applications.  This number becomes interesting when you consider that the .NET framework, as we know it, will be changing significantly.  The current release schedule for .NET 5.0 is November 2020 and going forward there will be just one .NET and you will be able to use it to target multiple platform like Windows, Linux etc.  This is important because those .NET applications running in version 4.8 and lower cannot automatically upgrade to this new version of .NET.  This is because .NET 5.0 is based on .NET Core and thus has breaking changes when trying to upgrade from a “regular” version of .NET.  
-This is an important step in the .NET ecosphere, as it enables .NET applications to move beyond the Windows world.  However, this also means that active applications will need to go through a refactoring before they can take advantage of this new definition.  One choice for this refactoring would be to wait until the new version of .NET is released and start the refactoring process at that time.  The second choice would be to get an early start and start converting your applications to .NET Core v3.1 so that the migration to .NET 5.0 will be smoother.  This is the purpose of this article, to demonstrate an approach of migrating an ASP.NET MVC Web Application using Entity Framework 6 to and ASP.NET Core with EF Core.
+A modern .NET 8.0 implementation of the AdventureWorks product catalog following Clean Architecture principles with CQRS, MediatR, and Minimal APIs.
 
-This post shows steps to modernize a legacy enterprise MVC ASP.NET web application using .net core along with converting Entity Framework to Entity Framework Core.
+## Architecture Overview
 
-### Overview of solution
-The first steps that we will take is to get an Asp.NET MVC application and it’s required database server up and working in your AWS environment.  We are taking this approach so that you can run the application locally to see how it works. 
+This solution follows Clean Architecture with four distinct layers:
 
-## Security
+### Domain Layer (`AdventureWorks.Domain`)
+- **No dependencies** - Pure business logic
+- Contains: Entities, Value Objects, Domain Events, Domain Exceptions
+- Entities: `Product`, `ProductCategory`, `ProductSubcategory`
+- All entities inherit from `BaseAuditableEntity` with audit trail support
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+### Application Layer (`AdventureWorks.Application`)
+- **Depends only on Domain**
+- Contains: CQRS Commands/Queries, Pipeline Behaviors, DTOs, Validators
+- Implements MediatR for CQRS pattern
+- Pipeline Behaviors: Validation, Logging, Performance, Exception Handling
+- FluentValidation for input validation
+- AutoMapper for entity-to-DTO mapping
+
+### Infrastructure Layer (`AdventureWorks.Infrastructure`)
+- **Depends on Application**
+- Contains: EF Core DbContext, Entity Configurations, Interceptors
+- Entity Framework Core 8.0 with SQL Server
+- Fluent API entity configurations (no attributes in domain)
+- Interceptors for audit fields and domain event dispatching
+- Health checks for database connectivity
+
+### Web Layer (`AdventureWorks.Web`)
+- **Depends on Application and Infrastructure**
+- ASP.NET Core Minimal APIs
+- Endpoint groups for organized API structure
+- Swagger/OpenAPI documentation at `/api`
+- Global exception handling with ProblemDetails (RFC 7807)
+- Health check endpoint at `/health`
+
+## Getting Started
+
+### Prerequisites
+- .NET 8.0 SDK or later
+- SQL Server (LocalDB or full instance)
+
+### Running the Application
+
+```bash
+# Build the solution
+dotnet build AdventureWorks.sln
+
+# Run the web application
+dotnet run --project src/AdventureWorks.Web
+
+# Access Swagger UI
+# Navigate to: https://localhost:5001/api
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+dotnet test AdventureWorks.sln
+
+# Run specific test project
+dotnet test tests/AdventureWorks.Domain.UnitTests
+```
+
+## API Endpoints
+
+### Product Categories
+- `GET /api/product-categories` - Get all product categories
+- `GET /api/product-categories/by-name/{name}` - Get category by name
+
+### Product Subcategories
+- `GET /api/product-subcategories/by-name/{name}` - Get subcategory by name
+
+### Products
+- `GET /api/products/{id}` - Get product by ID
+- `GET /api/products/by-name/{name}` - Get product by name
+- `GET /api/products/by-category/{subcategoryId}` - Get products by subcategory
+- `GET /api/products/{subcategoryId}/colors` - Get distinct colors for subcategory
+- `GET /api/products/{subcategoryId}/weights` - Get distinct weights for subcategory
+- `GET /api/products/{subcategoryId}/sizes` - Get distinct sizes for subcategory
+
+### Health
+- `GET /health` - Application health status
+
+## Configuration
+
+Update `appsettings.json` with your database connection string:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=CYCLE_STORE;Trusted_Connection=true;MultipleActiveResultSets=true"
+  }
+}
+```
+
+## Project Structure
+
+```
+AdventureWorks/
+├── src/
+│   ├── AdventureWorks.Domain/          # Pure business logic (no dependencies)
+│   ├── AdventureWorks.Application/     # CQRS, behaviors (depends on Domain)
+│   ├── AdventureWorks.Infrastructure/  # EF Core, data access (depends on Application)
+│   └── AdventureWorks.Web/            # Minimal APIs (depends on Application & Infrastructure)
+└── tests/
+    ├── AdventureWorks.Domain.UnitTests/
+    ├── AdventureWorks.Application.UnitTests/
+    └── AdventureWorks.Infrastructure.IntegrationTests/
+```
+
+## Key Technologies
+
+- **.NET 8.0** - Target framework
+- **Entity Framework Core 8.0** - Data access
+- **MediatR 12.x** - CQRS implementation
+- **FluentValidation 11.x** - Input validation
+- **AutoMapper 12.x** - Object mapping
+- **Swashbuckle 6.x** - OpenAPI/Swagger
+- **NUnit 4.x** - Testing framework
+
+## Clean Architecture Principles
+
+1. **Dependency Rule**: Dependencies point inward (Web → Infrastructure → Application → Domain)
+2. **Domain Independence**: Domain has no external dependencies
+3. **Testability**: Each layer can be tested independently
+4. **Separation of Concerns**: Each layer has a single, well-defined responsibility
+5. **CQRS**: Separate read (queries) and write (commands) operations
+
+## Adding New Features
+
+### Add a New Query
+
+1. Create query record in `Application/Features/{Entity}/Queries/{QueryName}/`
+2. Implement `IRequest<TResponse>` interface
+3. Create handler implementing `IRequestHandler<TQuery, TResult>`
+4. Add validator if needed (implements `AbstractValidator<TQuery>`)
+5. Create endpoint in appropriate endpoint group class
+
+### Add a New Command
+
+1. Create command record in `Application/Features/{Entity}/Commands/{CommandName}/`
+2. Implement `IRequest<TResponse>` interface
+3. Create handler with business logic
+4. Add validator for input validation
+5. Create endpoint to dispatch the command
 
 ## License
 
-This library is licensed under the MIT-0 License. See the LICENSE file.
-
+This project is licensed under the MIT License.
