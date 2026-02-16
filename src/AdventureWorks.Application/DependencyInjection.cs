@@ -1,5 +1,7 @@
 using System.Reflection;
+using AdventureWorks.Application.Common.Behaviours;
 using FluentValidation;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AdventureWorks.Application;
@@ -19,6 +21,19 @@ public static class DependencyInjection
 
         // Register FluentValidation validators
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+
+        // Register pipeline behaviors in correct order
+        // 1. UnhandledExceptionBehaviour wraps everything
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(UnhandledExceptionBehaviour<,>));
+        
+        // 2. ValidationBehaviour runs validation first
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
+        
+        // 3. PerformanceBehaviour measures execution time
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehaviour<,>));
+        
+        // 4. LoggingBehaviour logs request details
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
 
         return services;
     }
