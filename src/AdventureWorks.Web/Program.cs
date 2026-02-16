@@ -12,6 +12,8 @@ builder.Services.AddWebServices();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger(options =>
@@ -26,6 +28,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Map health checks
+app.MapHealthChecks("/health");
 
 // Map endpoints
 app.MapEndpoints();

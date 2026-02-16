@@ -30,6 +30,10 @@ public static class DependencyInjection
 
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 
+        // Add health checks
+        services.AddHealthChecks()
+            .AddDbContextCheck<ApplicationDbContext>();
+
         return services;
     }
 }

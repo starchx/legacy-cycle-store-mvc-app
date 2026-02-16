@@ -1,5 +1,6 @@
 using System.Reflection;
 using AdventureWorks.Web.Endpoints;
+using AdventureWorks.Web.Infrastructure;
 
 namespace AdventureWorks.Web;
 
@@ -9,6 +10,9 @@ public static class DependencyInjection
     {
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
+        
+        services.AddExceptionHandler<CustomExceptionHandler>();
+        services.AddProblemDetails();
 
         return services;
     }
