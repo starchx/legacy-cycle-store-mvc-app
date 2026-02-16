@@ -11,6 +11,15 @@ builder.Services.AddWebServices();
 
 var app = builder.Build();
 
+// Initialize database in development
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var initialiser = scope.ServiceProvider.GetRequiredService<AdventureWorks.Infrastructure.Data.ApplicationDbContextInitialiser>();
+    await initialiser.InitialiseAsync();
+    await initialiser.SeedAsync();
+}
+
 // Configure the HTTP request pipeline
 app.UseExceptionHandler();
 

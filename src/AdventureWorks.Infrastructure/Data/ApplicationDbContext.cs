@@ -22,6 +22,9 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     {
         base.OnModelCreating(modelBuilder);
         
+        // Ignore base event class - it's not an entity
+        modelBuilder.Ignore<AdventureWorks.Domain.Common.BaseEvent>();
+        
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }
 }

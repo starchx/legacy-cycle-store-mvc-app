@@ -29,10 +29,13 @@ public static class DependencyInjection
         // 2. ValidationBehaviour runs validation first
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
         
-        // 3. PerformanceBehaviour measures execution time
+        // 3. AuthorizationBehaviour checks permissions after validation
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(AuthorizationBehaviour<,>));
+        
+        // 4. PerformanceBehaviour measures execution time
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehaviour<,>));
         
-        // 4. LoggingBehaviour logs request details
+        // 5. LoggingBehaviour logs request details
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
 
         return services;
